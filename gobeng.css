@@ -56,17 +56,17 @@
 }
 
 [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] {
-    min-height: 43px; padding: .38rem .75rem; font-weight: 600; border-radius: 12px 12px 3px 3px;
+    gap:.45rem; min-height: 43px; padding: .38rem .75rem; font-weight: 600; border-radius: 12px 12px 3px 3px;
 }
 [data-testid="stMain"] [data-testid="stTabs"] button[aria-selected="true"] {
     color: var(--soft-gold); background: #ffb5471b;
 }
 [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] p { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] > :nth-child(1) { --nav-icon: var(--ikon-wrench); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] > :nth-child(2) { --nav-icon: var(--ikon-pin); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] > :nth-child(3) { --nav-icon: var(--ikon-star); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] > :nth-child(4) { --nav-icon: var(--ikon-user); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button p::before,
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(1) { --nav-icon: var(--ikon-wrench); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(2) { --nav-icon: var(--ikon-pin); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(3) { --nav-icon: var(--ikon-star); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(4) { --nav-icon: var(--ikon-user); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]::before,
 .st-key-kontak-cepat a p::before,.st-key-kirim-bantuan button p::before,
 .st-key-form-bantuan summary p::before {
     content: ""; display: inline-block; flex: none; width: 1.12rem; height: 1.12rem;
@@ -83,7 +83,8 @@
     display: flex; align-items: center; gap: .7rem; margin: 0; padding: 0;
     font-size: clamp(1.16rem, 2.1vw, 1.65rem); font-weight: 600; letter-spacing: -.025em;
 }
-.gobeng-panel-title span {
+.gobeng-panel-title [data-heading-text] { display:flex;align-items:center;gap:.7rem;min-width:0; }
+.gobeng-panel-title [data-heading-text] > span {
     display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none;
     border-radius: 11px; background: linear-gradient(140deg, #ffdc8d, var(--gold));
 }
@@ -99,11 +100,11 @@
 .st-key-form-bantuan :is([data-baseweb="input"],[data-baseweb="select"] > div):focus-within {
     border-color: var(--soft-gold); outline: 1px solid var(--soft-gold);
 }
-.st-key-nama-pelanggan { --field-icon:var(--ikon-user); }
-.st-key-lokasi-pelanggan { --field-icon:var(--ikon-pin); }
-.st-key-keluhan-pelanggan { --field-icon:var(--ikon-motor); }
+.st-key-form-bantuan [data-baseweb="input"]:has(input[placeholder="Masukkan nama pelanggan"]) { --field-icon:var(--ikon-user); }
+.st-key-form-bantuan [data-baseweb="input"]:has(input[placeholder="Contoh: Depan Indomaret"]) { --field-icon:var(--ikon-pin); }
+.st-key-form-bantuan [data-baseweb="select"] { --field-icon:var(--ikon-motor); }
 .st-key-form-bantuan [data-baseweb="input"]::before,
-.st-key-keluhan-pelanggan [data-baseweb="select"] > div::before {
+.st-key-form-bantuan [data-baseweb="select"] > div::before {
     content: ""; flex: 0 0 1rem; margin-left: .7rem; align-self: stretch;
     background: var(--field-icon) center / contain no-repeat;
 }
@@ -135,9 +136,9 @@
     [data-testid="stMainBlockContainer"] { padding: 3.5rem .75rem 1rem; }
     .gobeng-hero { grid-template-columns: 1fr; gap: .65rem; padding: .85rem; }
     .gobeng-hero img { justify-self: center; width: min(100%, 330px); }
-    [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] { padding-inline: .28rem; }
+    [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] { padding-inline: .23rem; gap:.25rem; }
     [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] p { gap: .22rem; font-size: .7rem; }
-    [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button p::before { width: .76rem; height: .76rem; }
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]::before { width: .76rem; height: .76rem; }
     [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-kontak-cepat) { flex-wrap: wrap; }
     [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-kontak-cepat) > [data-testid="stColumn"] { flex: 1 1 100%; width: 100%; min-width: 0; }
 }
