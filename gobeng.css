@@ -55,18 +55,18 @@
     object-fit: contain; border-radius: 12px;
 }
 
-[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] {
-    gap:.45rem; min-height: 43px; padding: .38rem .75rem; font-weight: 600; border-radius: 12px 12px 3px 3px;
+[data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][role="tab"] {
+    display:flex;align-items:center;gap:.45rem; min-height: 43px; padding: .38rem .75rem; font-weight: 600; border-radius: 12px 12px 3px 3px;
 }
 [data-testid="stMain"] [data-testid="stTabs"] button[aria-selected="true"] {
     color: var(--soft-gold); background: #ffb5471b;
 }
-[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] p { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(1) { --nav-icon: var(--ikon-wrench); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(2) { --nav-icon: var(--ikon-pin); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(3) { --nav-icon: var(--ikon-star); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]:nth-of-type(4) { --nav-icon: var(--ikon-user); }
-[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]::before,
+[data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][role="tab"] p { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]:nth-of-type(1) { --nav-icon: var(--ikon-wrench); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]:nth-of-type(2) { --nav-icon: var(--ikon-pin); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]:nth-of-type(3) { --nav-icon: var(--ikon-star); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]:nth-of-type(4) { --nav-icon: var(--ikon-user); }
+[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]::before,
 .st-key-kontak-cepat a p::before,.st-key-kirim-bantuan button p::before,
 .st-key-form-bantuan summary p::before {
     content: ""; display: inline-block; flex: none; width: 1.12rem; height: 1.12rem;
@@ -135,10 +135,10 @@
 @media (max-width: 720px) {
     [data-testid="stMainBlockContainer"] { padding: 3.5rem .75rem 1rem; }
     .gobeng-hero { grid-template-columns: 1fr; gap: .65rem; padding: .85rem; }
-    .gobeng-hero img { justify-self: center; width: min(100%, 330px); }
-    [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] { padding-inline: .23rem; gap:.25rem; }
-    [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] p { gap: .22rem; font-size: .7rem; }
-    [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] button[role="tab"]::before { width: .76rem; height: .76rem; }
+    .gobeng-hero img { justify-self: center; width: min(100%, 295px); }
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][role="tab"] { padding-inline: .18rem; gap:.2rem; }
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][role="tab"] p { gap: .22rem; font-size: .68rem; }
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]::before { width: .68rem; height: .68rem; }
     [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-kontak-cepat) { flex-wrap: wrap; }
     [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-kontak-cepat) > [data-testid="stColumn"] { flex: 1 1 100%; width: 100%; min-width: 0; }
 }
