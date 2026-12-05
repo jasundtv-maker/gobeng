@@ -1,3 +1,5 @@
+from base64 import b64encode
+from pathlib import Path
 import streamlit as st
 import requests
 import urllib.parse
@@ -151,173 +153,82 @@ def buat_qr(link):
     return buffer
 
 
-st.set_page_config(
-    page_title="GOBENG V12 Pro",
-    page_icon="🔧",
-    layout="centered"
-)
+st.set_page_config(page_title="GOBENG · Jasund Motor", page_icon="🔧", layout="wide")
+root = Path(__file__).resolve().parent
+st.markdown(f"<style>{(root / 'gobeng.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
-st.markdown("""
-<style>
-.stApp {
-    background: linear-gradient(180deg, #000000, #151515);
-    color: white;
-}
-label, .stTextInput label, .stTextArea label, .stSelectbox label, .stSlider label {
-    color: white !important;
-    font-size: 17px !important;
-    font-weight: 800 !important;
-}
-input, textarea, select {
-    color: black !important;
-    background-color: white !important;
-}
-.hero {
-    background: linear-gradient(135deg, #3b0000, #111111);
-    padding: 22px;
-    border-radius: 22px;
-    border: 3px solid #ffcc00;
-    text-align: center;
-    margin-bottom: 22px;
-}
-.hero-title {
-    color: #ff3333;
-    font-size: 36px;
-    font-weight: 900;
-}
-.hero-sub {
-    color: white;
-    font-size: 24px;
-    font-weight: 800;
-}
-.card {
-    background-color: #101010;
-    padding: 20px;
-    border-radius: 18px;
-    border: 2px solid #ffcc00;
-    margin-bottom: 18px;
-}
-.info-card {
-    background-color: #222222;
-    padding: 16px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-    border: 1px solid #444;
-}
-.status-box {
-    background-color: #111111;
-    padding: 16px;
-    border-radius: 14px;
-    border: 1px solid #ffcc00;
-    margin-bottom: 16px;
-}
-div.stButton > button {
-    width: 100%;
-    background-color: #ff3333;
-    color: white;
-    font-size: 22px;
-    font-weight: 900;
-    border-radius: 14px;
-    border: none;
-    padding: 16px;
-}
-div.stDownloadButton > button {
-    width: 100%;
-    background-color: #ffcc00;
-    color: black;
-    font-size: 18px;
-    font-weight: 900;
-    border-radius: 12px;
-    border: none;
-    padding: 12px;
-}
-</style>
+banner = root / BANNER_FILE
+gambar = ""
+if banner.is_file():
+    data_banner = b64encode(banner.read_bytes()).decode("ascii")
+    gambar = f'<img src="data:image/png;base64,{data_banner}" alt="Banner GOBENG Jasund Motor">'
+
+st.markdown(f"""
+<section class="gobeng-hero">
+    <div>
+        <p class="gobeng-brand">GOBENG <span>Jasund Motor</span></p>
+        <h1>Bengkel Panggilan</h1>
+        <p>Motor mogok, ban bocor, atau aki bermasalah? Minta bantuan dari lokasi Akang.</p>
+    </div>
+    {gambar}
+</section>
 """, unsafe_allow_html=True)
 
-# =========================
-# HEADER
-# =========================
+bantuan, layanan, rating_tab, admin = st.tabs(["Minta Bantuan", "Layanan & Lokasi", "Beri Rating", "Admin"])
 
-if os.path.exists(BANNER_FILE):
-    st.image(BANNER_FILE, use_container_width=True)
-else:
-    st.markdown("# 🔧 GOBENG")
-    st.markdown("### Motor Mogok? GOBENG-IN AJA!")
 
-st.markdown("""
-<div class="hero">
-    <div class="hero-title">🚨 MOTOR MOGOK?</div>
-    <div class="hero-sub">Tidak perlu dorong motor lagi!</div>
-    <p>Isi form atau langsung hubungi Jasund Motor.</p>
-</div>
-""", unsafe_allow_html=True)
+def kontak_bengkel():
+    st.subheader("Hubungi Bengkel")
+    st.write(f"{NAMA_BENGKEL} · {JAM_OPERASIONAL}")
+    pesan = urllib.parse.quote("Halo GOBENG, saya butuh bantuan bengkel.")
+    st.link_button("WhatsApp Jasund Motor", f"https://wa.me/{NO_WA_BENGKEL}?text={pesan}", use_container_width=True)
+    st.link_button("Telepon Bengkel", f"tel:{NO_TELP_BENGKEL}", use_container_width=True)
+    st.link_button("Buka Google Maps", GOOGLE_MAPS_LINK, use_container_width=True)
 
-# =========================
-# TOMBOL CEPAT
-# =========================
 
-st.link_button(
-    "💬 WHATSAPP JASUND MOTOR",
-    f"https://wa.me/{NO_WA_BENGKEL}?text={urllib.parse.quote('Halo GOBENG, saya butuh bantuan bengkel.')}",
-    use_container_width=True
-)
+with bantuan:
+    formulir, kontak = st.columns([3, 2], gap="medium")
+    with formulir, st.container(border=True, key="form-bantuan"):
+        st.subheader("Form Bantuan")
 
-st.link_button(
-    "📞 TELEPON BENGKEL",
-    f"tel:{NO_TELP_BENGKEL}",
-    use_container_width=True
-)
+        nama_kolom, lokasi_kolom = st.columns(2)
+        nama = nama_kolom.text_input("Nama pelanggan")
+        lokasi = lokasi_kolom.text_input("Lokasi motor mogok / patokan")
 
-st.link_button(
-    "🗺️ BUKA LOKASI GOOGLE MAPS",
-    GOOGLE_MAPS_LINK,
-    use_container_width=True
-)
+        keluhan = st.selectbox(
+            "Keluhan kendaraan",
+            [
+                "Motor mogok",
+                "Ban kempes / bocor",
+                "Aki tekor / soak",
+                "Mesin susah hidup",
+                "Butuh servis ringan",
+                "Lainnya"
+            ]
+        )
 
-st.divider()
+        catatan = st.text_area(
+            "Catatan tambahan",
+            placeholder="Contoh: dekat minimarket, depan masjid, pinggir jalan...",
+            height=75
+        )
 
-# =========================
-# FORM ORDER
-# =========================
+        foto_kendaraan = st.file_uploader(
+            "Upload foto kendaraan / lokasi jika ada",
+            type=["jpg", "jpeg", "png"]
+        )
 
-st.markdown("## 🚨 Form Bantuan GOBENG")
+        if st.button("Minta Bantuan Sekarang", type="primary", use_container_width=True):
+            if nama.strip() == "" or lokasi.strip() == "":
+                st.warning("Nama dan lokasi/patokan wajib diisi.")
+            else:
+                keluhan_lengkap = keluhan
+                if catatan.strip():
+                    keluhan_lengkap += f" - {catatan}"
 
-nama = st.text_input("Nama pelanggan")
-lokasi = st.text_input("Lokasi motor mogok / patokan")
+                order_id, waktu = simpan_order(nama, lokasi, keluhan_lengkap)
 
-keluhan = st.selectbox(
-    "Keluhan kendaraan",
-    [
-        "Motor mogok",
-        "Ban kempes / bocor",
-        "Aki tekor / soak",
-        "Mesin susah hidup",
-        "Butuh servis ringan",
-        "Lainnya"
-    ]
-)
-
-catatan = st.text_area(
-    "Catatan tambahan",
-    placeholder="Contoh: dekat minimarket, depan masjid, pinggir jalan..."
-)
-
-foto_kendaraan = st.file_uploader(
-    "Upload foto kendaraan / lokasi jika ada",
-    type=["jpg", "jpeg", "png"]
-)
-
-if st.button("🚨 MINTA BANTUAN SEKARANG"):
-    if nama.strip() == "" or lokasi.strip() == "":
-        st.warning("Nama dan lokasi/patokan wajib diisi.")
-    else:
-        keluhan_lengkap = keluhan
-        if catatan.strip():
-            keluhan_lengkap += f" - {catatan}"
-
-        order_id, waktu = simpan_order(nama, lokasi, keluhan_lengkap)
-
-        pesan_telegram = f"""
+                pesan_telegram = f"""
 🚨 <b>ORDER BARU GOBENG V12</b>
 
 🧾 Nomor Order: <b>{order_id}</b>
@@ -329,10 +240,10 @@ if st.button("🚨 MINTA BANTUAN SEKARANG"):
 
 Segera cek pelanggan.
 """
-        kirim_telegram(pesan_telegram)
+                kirim_telegram(pesan_telegram)
 
-        if foto_kendaraan is not None:
-            caption = f"""
+                if foto_kendaraan is not None:
+                    caption = f"""
 📸 <b>FOTO ORDER GOBENG</b>
 
 🧾 Nomor Order: {order_id}
@@ -340,34 +251,50 @@ Segera cek pelanggan.
 📍 Lokasi: {lokasi}
 🛠 Keluhan: {keluhan_lengkap}
 """
-            kirim_foto_telegram(foto_kendaraan, caption)
+                    kirim_foto_telegram(foto_kendaraan, caption)
 
-        st.success(f"Order berhasil masuk ke GOBENG. Nomor Order: {order_id}")
-        st.link_button(
-            "💬 LANJUT CHAT WHATSAPP BENGKEL",
-            buat_link_wa(nama, lokasi, keluhan_lengkap, order_id),
-            use_container_width=True
-        )
+                st.success(f"Order berhasil masuk ke GOBENG. Nomor Order: {order_id}")
+                st.link_button(
+                    "💬 LANJUT CHAT WHATSAPP BENGKEL",
+                    buat_link_wa(nama, lokasi, keluhan_lengkap, order_id),
+                    use_container_width=True
+                )
 
-st.divider()
+    with kontak, st.container(border=True, key="kontak-cepat"):
+        kontak_bengkel()
 
-# =========================
-# RATING PELANGGAN
-# =========================
+with layanan:
+    daftar, alamat = st.columns([3, 2], gap="medium")
+    with daftar, st.container(border=True):
+        st.subheader("Layanan Bengkel")
+        st.markdown("""
+- Bantuan motor mogok
+- Ban kempes atau bocor
+- Servis ringan
+- Cek aki
+- Pemeriksaan mesin
+""")
+    with alamat, st.container(border=True):
+        st.subheader("Info Bengkel")
+        st.write(NAMA_BENGKEL)
+        st.write(ALAMAT_BENGKEL)
+        st.write(f"Jam operasional {JAM_OPERASIONAL}")
+        st.link_button("Buka Google Maps", GOOGLE_MAPS_LINK, use_container_width=True)
 
-st.markdown("## ⭐ Rating Pelayanan")
+with rating_tab, st.container(border=True, key="form-rating"):
+    st.subheader("Rating Pelayanan")
 
-rating_nama = st.text_input("Nama untuk rating")
-rating = st.slider("Beri rating pelayanan Jasund Motor", 1, 5, 5)
-rating_pesan = st.text_area("Komentar / testimoni", placeholder="Contoh: Pelayanan cepat, motor langsung hidup...")
+    rating_nama = st.text_input("Nama untuk rating")
+    rating = st.slider("Beri rating pelayanan Jasund Motor", 1, 5, 5)
+    rating_pesan = st.text_area("Komentar / testimoni", placeholder="Contoh: Pelayanan cepat, motor langsung hidup...")
 
-if st.button("⭐ KIRIM RATING"):
-    if rating_nama.strip() == "":
-        st.warning("Nama wajib diisi.")
-    else:
-        waktu = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+    if st.button("Kirim Rating", type="primary"):
+        if rating_nama.strip() == "":
+            st.warning("Nama wajib diisi.")
+        else:
+            waktu = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
-        pesan_rating = f"""
+            pesan_rating = f"""
 ⭐ <b>RATING BARU GOBENG</b>
 
 👤 Nama: {rating_nama}
@@ -375,43 +302,10 @@ if st.button("⭐ KIRIM RATING"):
 💬 Komentar: {rating_pesan if rating_pesan.strip() else "-"}
 ⏰ Waktu: {waktu}
 """
-        kirim_telegram(pesan_rating)
-        st.success("Terima kasih, rating berhasil dikirim.")
+            kirim_telegram(pesan_rating)
+            st.success("Terima kasih, rating berhasil dikirim.")
 
-st.divider()
-
-# =========================
-# INFO BENGKEL
-# =========================
-
-st.markdown("## 📍 Info Bengkel")
-
-st.markdown(f"""
-<div class="card">
-    <h3>{NAMA_BENGKEL}</h3>
-    <p>📍 {ALAMAT_BENGKEL}</p>
-    <p>⏰ Jam Operasional: {JAM_OPERASIONAL}</p>
-</div>
-""", unsafe_allow_html=True)
-
-st.markdown("## 🛠 Layanan")
-
-st.markdown("""
-<div class="info-card">✅ Bantuan motor mogok</div>
-<div class="info-card">✅ Ban kempes / bocor</div>
-<div class="info-card">✅ Servis ringan</div>
-<div class="info-card">✅ Cek aki</div>
-<div class="info-card">✅ Mesin bermasalah</div>
-<div class="info-card">✅ Lokasi bengkel di Google Maps</div>
-""", unsafe_allow_html=True)
-
-# =========================
-# ADMIN
-# =========================
-
-st.divider()
-
-with st.expander("🔐 Admin GOBENG"):
+with admin:
     password = st.text_input("Password Admin", type="password")
 
     if password == "admin123":
@@ -516,7 +410,7 @@ with st.expander("🔐 Admin GOBENG"):
         with tab4:
             st.markdown("### 📱 QR Code GOBENG")
             qr_img = buat_qr(LINK_GOBENG)
-            st.image(qr_img, width=300)
+            st.image(qr_img, width=200)
 
             st.download_button(
                 "⬇️ Download QR Code",
@@ -527,5 +421,3 @@ with st.expander("🔐 Admin GOBENG"):
 
     elif password:
         st.error("Password salah.")
-
-st.caption("GOBENG V12 Pro | Jasund Motor | Solusi Cepat Saat Kendaraan Bermasalah")

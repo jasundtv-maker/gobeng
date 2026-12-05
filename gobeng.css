@@ -1,0 +1,50 @@
+.stApp {
+    background: radial-gradient(ellipse at 74% 0, #1b2d40, #101923 58%);
+}
+[data-testid="stHeader"] { background: #101923f2; }
+[data-testid="stMainBlockContainer"] { max-width: 1150px; padding: 3.6rem 1.4rem 1rem; }
+.gobeng-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr);
+    align-items: center; gap: 1.25rem; padding: 1.2rem 1.5rem;
+    background: linear-gradient(115deg, #243547, #172532 74%);
+    border: 1px solid #3f5162; border-radius: 20px; overflow: hidden;
+}
+.gobeng-brand {
+    margin: 0; color: #f2ae62; font-weight: 750; letter-spacing: .08em;
+}
+.gobeng-brand span {
+    color: #c3cdd6; font-weight: 500; font-size: .83rem;
+    letter-spacing: normal; margin-left: .6rem;
+}
+.gobeng-hero h1 {
+    margin: .12rem 0 .22rem; padding: 0;
+    font-size: clamp(1.65rem, 4vw, 2.85rem); line-height: 1.13; letter-spacing: -.035em;
+}
+.gobeng-hero p:last-child { color: #c3cdd6; margin: 0; font-size: .9rem; }
+.gobeng-hero img { display: block; width: 100%; height: clamp(70px, 12vw, 118px); object-fit: cover; border-radius: 11px; }
+[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] {
+    min-height: 40px; padding: .28rem .66rem; font-weight: 600;
+}
+[data-testid="stMain"] [data-testid="stTabs"] button[aria-selected="true"] { color: #ffd096; }
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: #394c5f; border-radius: 16px;
+}
+.st-key-form-bantuan,.st-key-kontak-cepat,.st-key-form-rating {
+    background: #172431; border-radius: 16px;
+}
+[data-testid="stMain"] h2,[data-testid="stMain"] h3 { font-size: 1.22rem; letter-spacing: -.015em; padding-top: .1rem; padding-bottom: .22rem; }
+.st-key-form-bantuan [data-testid="stVerticalBlock"] { gap: .55rem; }
+.st-key-form-bantuan textarea { min-height: 75px; }
+.st-key-form-bantuan [data-testid="stFileUploaderDropzone"] { padding: .45rem .6rem; }
+.st-key-kontak-cepat a,.st-key-form-bantuan button[kind="primary"] { border-radius: 10px; min-height: 42px; }
+.st-key-kontak-cepat a { background: #203449; border-color: #435d73; }
+.st-key-kontak-cepat a:hover { border-color: #f2ae62; color: #ffd096; }
+.st-key-form-bantuan button[kind="primary"] { color: #182431; background: #f2ae62; font-weight: 700; }
+.status-box { background: #1a2836; border: 1px solid #394c5f; padding: .8rem 1rem; border-radius: 12px; }
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] { padding: 3.45rem .8rem 1rem; }
+    .gobeng-hero { grid-template-columns: 1fr; gap: .65rem; padding: .9rem; }
+    .gobeng-hero img { height: 70px; }
+    [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] { padding-inline: .3rem; }
+    [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] p { font-size: .76rem; }
+}
