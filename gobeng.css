@@ -135,7 +135,7 @@
 @media (max-width: 720px) {
     [data-testid="stMainBlockContainer"] { padding: 3.5rem .75rem 1rem; }
     .gobeng-hero { grid-template-columns: 1fr; gap: .65rem; padding: .85rem; }
-    .gobeng-hero img { justify-self: center; width: min(100%, 295px); }
+    .gobeng-hero img { justify-self: center; width: min(100%, 330px); }
     [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][role="tab"] { padding-inline: .18rem; gap:.2rem; }
     [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][role="tab"] p { gap: .22rem; font-size: .68rem; }
     [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][role="tab"]::before { width: .68rem; height: .68rem; }
