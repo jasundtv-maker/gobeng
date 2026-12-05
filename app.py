@@ -207,16 +207,17 @@ with bantuan:
             ]
         )
 
-        catatan = st.text_area(
-            "Catatan tambahan",
-            placeholder="Contoh: dekat minimarket, depan masjid, pinggir jalan...",
-            height=75
-        )
+        with st.expander("Catatan dan Foto (Opsional)"):
+            catatan = st.text_area(
+                "Catatan tambahan",
+                placeholder="Contoh: dekat minimarket, depan masjid, pinggir jalan...",
+                height=75
+            )
 
-        foto_kendaraan = st.file_uploader(
-            "Upload foto kendaraan / lokasi jika ada",
-            type=["jpg", "jpeg", "png"]
-        )
+            foto_kendaraan = st.file_uploader(
+                "Upload foto kendaraan / lokasi jika ada",
+                type=["jpg", "jpeg", "png"]
+            )
 
         if st.button("Minta Bantuan Sekarang", type="primary", use_container_width=True):
             if nama.strip() == "" or lokasi.strip() == "":
