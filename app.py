@@ -1,5 +1,7 @@
 from base64 import b64encode
 from pathlib import Path
+from time import monotonic
+from hashlib import sha256
 import streamlit as st
 import requests
 import urllib.parse
@@ -153,9 +155,44 @@ def buat_qr(link):
     return buffer
 
 
+IKON = {
+    "wrench": 'M14.7 6.3a4 4 0 0 0-5.3 5.3L3 18l3 3 6.4-6.4a4 4 0 0 0 5.3-5.3l-3 3-3-3z',
+    "pin": 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    "star": 'm12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+    "user": 'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M2 21v-2a5 5 0 0 1 5-5h4 M19 12v8m-4-4h8',
+    "phone": 'm7 3 4 5-3 3a15 15 0 0 0 5 5l3-3 5 4-2 4C10 21 3 14 3 5z',
+    "chat": 'M21 11a9 9 0 0 1-13 8l-5 2 1.5-5A9 9 0 1 1 21 11z M8 7c0 5 3 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3z',
+    "clock": 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 6v6l4 2',
+    "send": 'm3 10 18-7-7 18-3-8-8-3zm8 3 10-10',
+    "camera": 'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+    "motor": 'M8 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M22 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M5 17l4-7h5l5 7-3-10h-3 M9 10l3 7H5',
+    "tire": 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z M6 6l2 2m8 8 2 2m0-12-2 2m-8 8-2 2',
+    "battery": 'M2 7h20v13H2z M6 7V4h3v3m6 0V4h3v3 M5 13h5m-2.5-2.5v5M15 13h4',
+    "engine": 'M6 8h12l3 3v7H9l-3-3z M3 11v5m0-2h3m4-9h7m-3 0v3m7 5h2',
+}
+
+
+def ikon(nama, warna="#e7edf5"):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" '
+            f'fill="none" stroke="{warna}" stroke-width="1.65" stroke-linecap="round" '
+            f'stroke-linejoin="round"><path d="{IKON[nama]}"/></svg>')
+
+
+def judul_panel(judul, simbol):
+    st.markdown(f'<h2 class="gobeng-panel-title"><span>{ikon(simbol, "#33240e")}</span>{judul}</h2>',
+                unsafe_allow_html=True)
+
+
 st.set_page_config(page_title="GOBENG · Jasund Motor", page_icon="🔧", layout="wide")
 root = Path(__file__).resolve().parent
-st.markdown(f"<style>{(root / 'gobeng.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+warna_ikon = {nama: "#e7edf5" for nama in IKON}
+warna_ikon.update(chat="#25d366", pin="#79c4ff", send="#30220e")
+aturan_ikon = "".join(
+    f'--ikon-{nama}:url("data:image/svg+xml;base64,{b64encode(ikon(nama, warna).encode()).decode()}");'
+    for nama, warna in warna_ikon.items()
+)
+st.markdown(f"<style>{(root / 'gobeng.css').read_text(encoding='utf-8')}:root{{{aturan_ikon}}}</style>",
+            unsafe_allow_html=True)
 
 banner = root / BANNER_FILE
 gambar = ""
@@ -165,7 +202,7 @@ if banner.is_file():
 
 st.markdown(f"""
 <section class="gobeng-hero">
-    <div>
+    <div class="gobeng-intro">
         <p class="gobeng-brand">GOBENG <span>Jasund Motor</span></p>
         <h1>Bengkel Panggilan</h1>
         <p>Motor mogok, ban bocor, atau aki bermasalah? Minta bantuan dari lokasi Akang.</p>
@@ -178,8 +215,8 @@ bantuan, layanan, rating_tab, admin = st.tabs(["Minta Bantuan", "Layanan & Lokas
 
 
 def kontak_bengkel():
-    st.subheader("Hubungi Bengkel")
-    st.write(f"{NAMA_BENGKEL} · {JAM_OPERASIONAL}")
+    judul_panel("Hubungi Bengkel", "phone")
+    st.markdown(f'<p class="gobeng-hours">{ikon("clock")} {NAMA_BENGKEL} · {JAM_OPERASIONAL}</p>', unsafe_allow_html=True)
     pesan = urllib.parse.quote("Halo GOBENG, saya butuh bantuan bengkel.")
     st.link_button("WhatsApp Jasund Motor", f"https://wa.me/{NO_WA_BENGKEL}?text={pesan}", use_container_width=True)
     st.link_button("Telepon Bengkel", f"tel:{NO_TELP_BENGKEL}", use_container_width=True)
@@ -187,13 +224,13 @@ def kontak_bengkel():
 
 
 with bantuan:
-    formulir, kontak = st.columns([3, 2], gap="medium")
+    formulir, kontak = st.columns([62, 38], gap="medium")
     with formulir, st.container(border=True, key="form-bantuan"):
-        st.subheader("Form Bantuan")
+        judul_panel("Form Bantuan", "wrench")
 
         nama_kolom, lokasi_kolom = st.columns(2)
-        nama = nama_kolom.text_input("Nama pelanggan")
-        lokasi = lokasi_kolom.text_input("Lokasi motor mogok / patokan")
+        nama = nama_kolom.text_input("Nama pelanggan", placeholder="Masukkan nama pelanggan", key="nama-pelanggan")
+        lokasi = lokasi_kolom.text_input("Lokasi motor mogok / patokan", placeholder="Contoh: Depan Indomaret", key="lokasi-pelanggan")
 
         keluhan = st.selectbox(
             "Keluhan kendaraan",
@@ -204,7 +241,8 @@ with bantuan:
                 "Mesin susah hidup",
                 "Butuh servis ringan",
                 "Lainnya"
-            ]
+            ],
+            placeholder="Pilih keluhan kendaraan", key="keluhan-pelanggan"
         )
 
         with st.expander("Catatan dan Foto (Opsional)"):
@@ -219,8 +257,14 @@ with bantuan:
                 type=["jpg", "jpeg", "png"]
             )
 
-        if st.button("Minta Bantuan Sekarang", type="primary", use_container_width=True):
-            if nama.strip() == "" or lokasi.strip() == "":
+        foto_hash = sha256(foto_kendaraan.getbuffer()).digest() if foto_kendaraan else None
+        detail_order = (nama.strip(), lokasi.strip(), keluhan, catatan.strip(), foto_hash)
+        terakhir = st.session_state.get("order_terakhir")
+        baru_dikirim = terakhir and terakhir["detail"] == detail_order and monotonic() - terakhir["saat"] < 30
+        if st.button("Minta Bantuan Sekarang", type="primary", use_container_width=True, key="kirim-bantuan"):
+            if baru_dikirim:
+                st.info("Permintaan yang sama sudah diterima.")
+            elif not nama.strip() or not lokasi.strip():
                 st.warning("Nama dan lokasi/patokan wajib diisi.")
             else:
                 keluhan_lengkap = keluhan
@@ -229,6 +273,10 @@ with bantuan:
 
                 order_id, waktu = simpan_order(nama, lokasi, keluhan_lengkap)
 
+                st.session_state["order_terakhir"] = {
+                    "detail": detail_order, "saat": monotonic(), "id": order_id,
+                    "link": buat_link_wa(nama, lokasi, keluhan_lengkap, order_id),
+                }
                 pesan_telegram = f"""
 🚨 <b>ORDER BARU GOBENG V12</b>
 
@@ -254,36 +302,35 @@ Segera cek pelanggan.
 """
                     kirim_foto_telegram(foto_kendaraan, caption)
 
-                st.success(f"Order berhasil masuk ke GOBENG. Nomor Order: {order_id}")
-                st.link_button(
-                    "💬 LANJUT CHAT WHATSAPP BENGKEL",
-                    buat_link_wa(nama, lokasi, keluhan_lengkap, order_id),
-                    use_container_width=True
-                )
+                st.rerun()
+
+        terakhir = st.session_state.get("order_terakhir")
+        if terakhir and terakhir["detail"] == detail_order:
+            st.success(f"Order berhasil masuk. Nomor Order: {terakhir['id']}")
+            st.link_button("Lanjut Chat WhatsApp Bengkel", terakhir["link"], use_container_width=True)
 
     with kontak, st.container(border=True, key="kontak-cepat"):
         kontak_bengkel()
 
 with layanan:
-    daftar, alamat = st.columns([3, 2], gap="medium")
+    daftar, alamat = st.columns([62, 38], gap="medium")
     with daftar, st.container(border=True):
-        st.subheader("Layanan Bengkel")
-        st.markdown("""
-- Bantuan motor mogok
-- Ban kempes atau bocor
-- Servis ringan
-- Cek aki
-- Pemeriksaan mesin
-""")
+        judul_panel("Layanan Bengkel", "motor")
+        kartu_layanan = (
+            ("motor", "Bantuan motor mogok"), ("tire", "Ban kempes atau bocor"),
+            ("wrench", "Servis ringan"), ("battery", "Cek aki"), ("engine", "Pemeriksaan mesin"),
+        )
+        kartu = "".join(f'<div>{ikon(simbol)}<span>{nama}</span></div>' for simbol, nama in kartu_layanan)
+        st.markdown(f'<div class="gobeng-services">{kartu}</div>', unsafe_allow_html=True)
     with alamat, st.container(border=True):
-        st.subheader("Info Bengkel")
+        judul_panel("Info Bengkel", "pin")
         st.write(NAMA_BENGKEL)
         st.write(ALAMAT_BENGKEL)
         st.write(f"Jam operasional {JAM_OPERASIONAL}")
         st.link_button("Buka Google Maps", GOOGLE_MAPS_LINK, use_container_width=True)
 
 with rating_tab, st.container(border=True, key="form-rating"):
-    st.subheader("Rating Pelayanan")
+    judul_panel("Rating Pelayanan", "star")
 
     rating_nama = st.text_input("Nama untuk rating")
     rating = st.slider("Beri rating pelayanan Jasund Motor", 1, 5, 5)
@@ -356,7 +403,7 @@ with admin:
                     <b>Nama:</b> {detail["nama"]}<br>
                     <b>Lokasi:</b> {detail["lokasi"]}<br>
                     <b>Keluhan:</b> {detail["keluhan"]}<br>
-                    <b>Status Sekarang:</b> {detail["status"]}
+                    <b>Status Sekarang:</b> <span class="gobeng-status">{detail["status"]}</span>
                 </div>
                 """, unsafe_allow_html=True)
 
